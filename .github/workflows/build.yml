@@ -1,0 +1,38 @@
+name: Build and smoke-test the image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build --build-arg VERSION=ci --build-arg COMMIT="$GITHUB_SHA" -t portal:ci .
+
+      # Run it the way hf-apps-collection does (read-only, no capabilities) and check the
+      # routes the platform and Auth0 rely on.
+      - name: Smoke test
+        run: |
+          docker run -d --name portal -p 8080:8080 --read-only \
+            --tmpfs /tmp --tmpfs /var/cache/nginx --tmpfs /var/run \
+            --cap-drop ALL --security-opt no-new-privileges:true portal:ci
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/healthz | grep -qx ok
+          curl -fsS http://127.0.0.1:8080/login | grep -q '<title>Hochfrequenz Apps</title>'
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'ahb-tabellen.hochfrequenz.app'
+          curl -fsS -o /dev/null http://127.0.0.1:8080/logo_weiss.svg
+          curl -fsS http://127.0.0.1:8080/version.json | grep -q '"version":"ci"'
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi '^content-security-policy:'
+
+      - name: Container logs
+        if: always()
+        run: docker logs portal || true

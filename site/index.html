@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hochfrequenz Apps</title>
+    <style>
+    :root {
+      --bg: #f6f6f4;
+      --card: #ffffff;
+      --text: #1f2421;
+      --muted: #5c625e;
+      --line: #e7e6e5;
+      --header: #25141d;   /* hf-weiches-schwarz */
+      --accent: #549976;
+    }
+    /* Each app's own colour, as in the sister-app pills of the apps' footers:
+       --c is the app's primary colour, --d the darker tone of the same hue for text. */
+    .ahb            { --c: #ebbec1; --d: #a8606a; }
+    .ebd            { --c: #8ba2d7; --d: #537096; }
+    .fristenkalender{ --c: #abdcd3; --d: #3f7f72; }
+    .mako           { --c: #aca3e1; --d: #6a5fbf; }
+    .bedingungsbaum { --c: #e5bd5c; --d: #8a6c12; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--header);
+      padding: 18px 24px;
+    }
+    header .inner { max-width: 880px; margin: 0 auto; }
+    .logo { display: block; height: 34px; width: auto; }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 24px 40px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 600; margin: 0 0 8px; }
+    .lead { color: var(--muted); margin: 0 0 32px; max-width: 60ch; }
+    ul.apps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    a.app {
+      display: block;
+      height: 100%;
+      padding: 18px 22px 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--c);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    a.app:hover, a.app:focus-visible {
+      border-color: var(--c);
+      box-shadow: 0 0 0 3px var(--c);
+      outline: none;
+    }
+    .name { display: block; font-weight: 600; font-size: 1.05rem; margin-bottom: 4px; hyphens: auto; overflow-wrap: break-word; }
+    .name::after { content: " →"; color: var(--d); }
+    .desc { display: block; color: var(--muted); font-size: .925rem; }
+    .hint {
+      margin: 32px 0 0;
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: var(--card);
+      color: var(--muted);
+      font-size: .9rem;
+      max-width: 70ch;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner"><img class="logo" src="/logo_weiss.svg" alt="Hochfrequenz"></div>
+  </header>
+  <main>
+    <h1>Hochfrequenz Apps</h1>
+    <p class="lead">Werkzeuge für die Marktkommunikation der Energiewirtschaft. Wählen Sie die
+      Anwendung, die Sie öffnen möchten. Die Anmeldung startet dort.</p>
+
+    <ul class="apps">
+      <li><a class="app ahb" href="https://ahb-tabellen.hochfrequenz.app/">
+        <span class="name">AHB-Tabellen</span>
+        <span class="desc">Anwendungshandbücher je Prüfidentifikator durchsuchen und Formatversionen vergleichen.</span>
+      </a></li>
+      <li><a class="app ebd" href="https://ebd.hochfrequenz.app/">
+        <span class="name">Entscheidungsbaumdiagramme</span>
+        <span class="desc">Die Entscheidungsbäume (EBD) der Marktkommunikation als Diagramm.</span>
+      </a></li>
+      <li><a class="app fristenkalender" href="https://fristenkalender.hochfrequenz.app/">
+        <span class="name">Fristenkalender</span>
+        <span class="desc">Fristen und Werktage der Marktkommunikation berechnen.</span>
+      </a></li>
+      <li><a class="app mako" href="https://mako-prozesse.hochfrequenz.app/">
+        <span class="name">MaKo-Prozesse</span>
+        <span class="desc">Prozesse der Marktkommunikation nachschlagen.</span>
+      </a></li>
+      <li><a class="app bedingungsbaum" href="https://bedingungsbaum.hochfrequenz.app/">
+        <span class="name">Bedingungsbaum</span>
+        <span class="desc">AHB-Bedingungsausdrücke auswerten und als Baum darstellen.</span>
+      </a></li>
+    </ul>
+
+    <p class="hint">Sie sind von der Anmeldeseite hierher gekommen? Die Anmeldung war
+      abgelaufen, etwa weil die Seite als Lesezeichen gespeichert oder aus dem Verlauf geöffnet
+      wurde. Öffnen Sie einfach die gewünschte Anwendung oben, dann beginnt die Anmeldung neu.
+      Speichern Sie als Lesezeichen bitte die Adresse der Anwendung, nicht die der Anmeldeseite.</p>
+  </main>
+  <footer>
+    © Hochfrequenz Unternehmensberatung GmbH ·
+    <a href="https://www.hochfrequenz.de/datenschutz/">Datenschutz</a> ·
+    <a href="https://www.hochfrequenz.de/impressum/">Impressum</a>
+  </footer>
+</body>
+</html>

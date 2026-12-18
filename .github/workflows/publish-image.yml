@@ -1,0 +1,81 @@
+name: Publish container image
+
+# Triggered by a release, as in the other HF-Apps repositories: a release says explicitly
+# whether it is a pre-release, and only a full release moves `latest`.
+on:
+  release:
+    types: [published]
+
+env:
+  REGISTRY: ghcr.io
+  # Lowercase on purpose: OCI repository names must be.
+  IMAGE_NAME: hochfrequenz/hf-apps-portal
+
+jobs:
+  # A release can be cut from any branch, so run the same checks CI runs before publishing.
+  build:
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    name: Build and push to GHCR
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - name: Checkout the released tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ github.event.release.tag_name }}
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ github.event.release.tag_name }}
+            COMMIT=${{ github.sha }}
+
+      - name: Generate artifact attestation
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      # hf-apps-collection pins images by tag and digest.
+      - name: Digest to pin in hf-apps-collection
+        run: |
+          {
+            echo "### Pin this in hf-apps-collection (stacks/portal/compose.yaml)"
+            echo
+            echo '```yaml'
+            echo "image: ${REGISTRY}/${IMAGE_NAME}:${TAG}@${DIGEST}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          DIGEST: ${{ steps.push.outputs.digest }}
